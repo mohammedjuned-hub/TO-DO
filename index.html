@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FocusFlow v2 — Student Planner</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+</head>
+<body>
+
+<!-- ======================== AUTH SCREEN ======================== -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-bg-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+  </div>
+  <div class="auth-card">
+    <div class="auth-logo">
+      <span class="auth-logo-icon">⚡</span>
+      <span class="auth-logo-text">FocusFlow</span>
+    </div>
+    <p class="auth-tagline">Your personal student productivity hub</p>
+
+    <!-- Tab toggle -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-auth="login">Sign In</button>
+      <button class="auth-tab" data-auth="register">Create Account</button>
+    </div>
+
+    <!-- Login form -->
+    <div class="auth-form active" id="loginForm">
+      <div class="form-group">
+        <label>Username or Email</label>
+        <input type="text" id="loginUser" placeholder="Enter username or email" autocomplete="username"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password"/>
+          <button class="pw-toggle" data-target="loginPass">👁</button>
+        </div>
+      </div>
+      <div class="auth-error" id="loginError"></div>
+      <button class="auth-submit" id="loginBtn">Sign In →</button>
+      <p class="auth-demo-hint">Demo: <strong>demo</strong> / <strong>demo1234</strong></p>
+    </div>
+
+    <!-- Register form -->
+    <div class="auth-form" id="registerForm">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="regUser" placeholder="Pick a username (min 3 chars)" autocomplete="username"/>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="regEmail" placeholder="your@email.com" autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="regPass" placeholder="At least 6 characters" autocomplete="new-password"/>
+          <button class="pw-toggle" data-target="regPass">👁</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Your Vibe Avatar</label>
+        <div class="avatar-picker" id="avatarPicker">
+          <button class="av-btn selected" data-av="🎓">🎓</button>
+          <button class="av-btn" data-av="🧑‍💻">🧑‍💻</button>
+          <button class="av-btn" data-av="📖">📖</button>
+          <button class="av-btn" data-av="🚀">🚀</button>
+          <button class="av-btn" data-av="🎯">🎯</button>
+          <button class="av-btn" data-av="⚡">⚡</button>
+        </div>
+      </div>
+      <div class="auth-error" id="registerError"></div>
+      <button class="auth-submit" id="registerBtn">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== MAIN APP ======================== -->
+<div id="appScreen" class="app-screen hidden">
+
+  <!-- Sidebar overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">FocusFlow</span>
+      </div>
+      <button class="hamburger" id="hamburgerBtn"><span></span><span></span><span></span></button>
+    </div>
+
+    <!-- User info -->
+    <div class="user-strip" id="userStrip">
+      <div class="user-avatar" id="userAvatarDisplay">🎓</div>
+      <div class="user-info">
+        <div class="user-name" id="userNameDisplay">Loading…</div>
+        <div class="user-streak" id="userStreak">🔥 0 day streak</div>
+      </div>
+      <button class="logout-btn" id="logoutBtn" title="Logout">⏏</button>
+    </div>
+
+    <!-- Dark mode -->
+    <div class="dark-mode-row">
+      <span class="dm-label">Dark Mode</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="darkModeToggle"/>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <!-- Nav -->
+    <nav class="nav-tabs">
+      <button class="nav-btn active" data-tab="dashboard"><span class="nav-icon">🗂</span><span class="nav-label">Dashboard</span><span class="nav-count" id="count-dashboard">0</span></button>
+      <button class="nav-btn" data-tab="studies"><span class="nav-icon">📚</span><span class="nav-label">Studies</span><span class="nav-count" id="count-studies">0</span></button>
+      <button class="nav-btn" data-tab="health"><span class="nav-icon">💪</span><span class="nav-label">Health</span><span class="nav-count" id="count-health">0</span></button>
+      <button class="nav-btn" data-tab="skills"><span class="nav-icon">🚀</span><span class="nav-label">Skills</span><span class="nav-count" id="count-skills">0</span></button>
+      <button class="nav-btn" data-tab="heatmap"><span class="nav-icon">📊</span><span class="nav-label">Activity</span></button>
+    </nav>
+
+    <!-- Progress cards -->
+    <div class="sidebar-progress">
+      <div class="sp-card sp-studies"><div class="sp-label">Studies</div><div class="sp-bar-wrap"><div class="sp-bar" id="prog-studies"></div></div><div class="sp-pct" id="pct-studies">0%</div></div>
+      <div class="sp-card sp-health"><div class="sp-label">Health</div><div class="sp-bar-wrap"><div class="sp-bar" id="prog-health"></div></div><div class="sp-pct" id="pct-health">0%</div></div>
+      <div class="sp-card sp-skills"><div class="sp-label">Skills</div><div class="sp-bar-wrap"><div class="sp-bar" id="prog-skills"></div></div><div class="sp-pct" id="pct-skills">0%</div></div>
+    </div>
+
+    <!-- Quote -->
+    <div class="sidebar-quote"><span class="quote-icon">✨</span><p id="quoteText">Loading…</p></div>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <main class="main-content" id="mainContent">
+
+    <!-- Top bar -->
+    <header class="top-bar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search tasks…" autocomplete="off"/>
+        <button class="clear-search" id="clearSearch">✕</button>
+      </div>
+      <div class="top-actions">
+        <button class="add-btn" id="openModalBtn"><span>＋</span> Add Task</button>
+      </div>
+    </header>
+
+    <!-- ── DASHBOARD ── -->
+    <section class="tab-page active" id="tab-dashboard">
+      <div class="page-header">
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-sub">All your tasks at a glance</p>
+      </div>
+      <div class="overall-stats">
+        <div class="stat-ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="50"/><circle class="ring-fill" id="ringFill" cx="60" cy="60" r="50"/></svg>
+          <div class="ring-center"><span class="ring-pct" id="overallPct">0%</span><span class="ring-lbl">Done</span></div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box"><span class="stat-num" id="stat-total">0</span><span class="stat-lbl">Total</span></div>
+          <div class="stat-box"><span class="stat-num" id="stat-done">0</span><span class="stat-lbl">Completed</span></div>
+          <div class="stat-box"><span class="stat-num" id="stat-pending">0</span><span class="stat-lbl">Pending</span></div>
+          <div class="stat-box overdue-box"><span class="stat-num" id="stat-overdue">0</span><span class="stat-lbl">Overdue</span></div>
+        </div>
+      </div>
+      <!-- Category summary cards -->
+      <div class="cat-summary-row">
+        <div class="cat-sum-card studies" data-goto="studies">
+          <div class="cscard-icon">📚</div>
+          <div class="cscard-info">
+            <div class="cscard-name">Studies</div>
+            <div class="cscard-bar-wrap"><div class="cscard-bar" id="csbar-studies"></div></div>
+            <div class="cscard-pct" id="cspct-studies">0%</div>
+          </div>
+        </div>
+        <div class="cat-sum-card health" data-goto="health">
+          <div class="cscard-icon">💪</div>
+          <div class="cscard-info">
+            <div class="cscard-name">Health</div>
+            <div class="cscard-bar-wrap"><div class="cscard-bar" id="csbar-health"></div></div>
+            <div class="cscard-pct" id="cspct-health">0%</div>
+          </div>
+        </div>
+        <div class="cat-sum-card skills" data-goto="skills">
+          <div class="cscard-icon">🚀</div>
+          <div class="cscard-info">
+            <div class="cscard-name">Skills</div>
+            <div class="cscard-bar-wrap"><div class="cscard-bar" id="csbar-skills"></div></div>
+            <div class="cscard-pct" id="cspct-skills">0%</div>
+          </div>
+        </div>
+      </div>
+      <div class="filter-row" id="filter-dashboard">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="daily">Daily</button>
+        <button class="filter-btn" data-filter="weekly">Weekly</button>
+        <button class="filter-btn" data-filter="monthly">Monthly</button>
+        <button class="filter-btn" data-filter="overdue">⚠ Overdue</button>
+      </div>
+      <div class="task-list" id="list-dashboard"></div>
+      <div class="empty-state" id="empty-dashboard"><div class="empty-icon">🗂</div><p>No tasks yet. Hit <strong>+ Add Task</strong> to begin!</p></div>
+    </section>
+
+    <!-- ── STUDIES ── -->
+    <section class="tab-page" id="tab-studies">
+      <div class="page-header cat-studies"><h1 class="page-title">Studies</h1><p class="page-sub">Academic goals & learning</p></div>
+      <div class="cat-progress-bar-wrap"><div class="cat-progress-bar studies" id="cpb-studies"></div><span class="cpb-label" id="cpbl-studies">0 / 0 done</span></div>
+      <div class="filter-row" id="filter-studies">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="daily">Daily</button>
+        <button class="filter-btn" data-filter="weekly">Weekly</button>
+        <button class="filter-btn" data-filter="monthly">Monthly</button>
+      </div>
+      <div class="task-list sortable" id="list-studies" data-cat="studies"></div>
+      <div class="empty-state" id="empty-studies"><div class="empty-icon">📚</div><p>No study tasks yet. Add one!</p></div>
+    </section>
+
+    <!-- ── HEALTH ── -->
+    <section class="tab-page" id="tab-health">
+      <div class="page-header cat-health"><h1 class="page-title">Health</h1><p class="page-sub">Fitness, sleep & wellness</p></div>
+      <div class="cat-progress-bar-wrap"><div class="cat-progress-bar health" id="cpb-health"></div><span class="cpb-label" id="cpbl-health">0 / 0 done</span></div>
+      <div class="filter-row" id="filter-health">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="daily">Daily</button>
+        <button class="filter-btn" data-filter="weekly">Weekly</button>
+        <button class="filter-btn" data-filter="monthly">Monthly</button>
+      </div>
+      <div class="task-list sortable" id="list-health" data-cat="health"></div>
+      <div class="empty-state" id="empty-health"><div class="empty-icon">💪</div><p>No health tasks yet. Start moving!</p></div>
+    </section>
+
+    <!-- ── SKILLS ── -->
+    <section class="tab-page" id="tab-skills">
+      <div class="page-header cat-skills"><h1 class="page-title">Skills</h1><p class="page-sub">Coding, hobbies & side projects</p></div>
+      <div class="cat-progress-bar-wrap"><div class="cat-progress-bar skills" id="cpb-skills"></div><span class="cpb-label" id="cpbl-skills">0 / 0 done</span></div>
+      <div class="filter-row" id="filter-skills">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="daily">Daily</button>
+        <button class="filter-btn" data-filter="weekly">Weekly</button>
+        <button class="filter-btn" data-filter="monthly">Monthly</button>
+      </div>
+      <div class="task-list sortable" id="list-skills" data-cat="skills"></div>
+      <div class="empty-state" id="empty-skills"><div class="empty-icon">🚀</div><p>No skill tasks yet. Level up!</p></div>
+    </section>
+
+    <!-- ── ACTIVITY HEATMAP ── -->
+    <section class="tab-page" id="tab-heatmap">
+      <div class="page-header"><h1 class="page-title">Activity</h1><p class="page-sub">Your 30-day completion streak</p></div>
+      <div class="streak-hero">
+        <div class="streak-number" id="streakNumber">0</div>
+        <div class="streak-label">Day Streak 🔥</div>
+      </div>
+      <div class="heatmap-wrap">
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+        <div class="heatmap-legend">
+          <span>Less</span>
+          <div class="hl-cell hl-0"></div>
+          <div class="hl-cell hl-1"></div>
+          <div class="hl-cell hl-2"></div>
+          <div class="hl-cell hl-3"></div>
+          <div class="hl-cell hl-4"></div>
+          <span>More</span>
+        </div>
+      </div>
+      <div class="heatmap-subtitle">Each cell = one day. Darker = more tasks completed.</div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===== ADD/EDIT TASK MODAL ===== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="taskModal">
+    <div class="modal-header">
+      <h2 id="modalTitle">New Task</h2>
+      <button class="modal-close" id="closeModalBtn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Task Name <span class="req">*</span></label>
+        <input type="text" id="taskName" placeholder="e.g. Revise Chapter 5" maxlength="150"/>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="taskDesc" rows="2" placeholder="Optional notes…"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Category <span class="req">*</span></label>
+        <div class="btn-group" id="catGroup">
+          <button type="button" class="opt-btn" data-val="studies">📚 Studies</button>
+          <button type="button" class="opt-btn" data-val="health">💪 Health</button>
+          <button type="button" class="opt-btn" data-val="skills">🚀 Skills</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Time Frame <span class="req">*</span></label>
+        <div class="btn-group" id="timeGroup">
+          <button type="button" class="opt-btn" data-val="daily">Daily</button>
+          <button type="button" class="opt-btn" data-val="weekly">Weekly</button>
+          <button type="button" class="opt-btn" data-val="monthly">Monthly</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Priority <span class="req">*</span></label>
+          <div class="btn-group" id="priGroup">
+            <button type="button" class="opt-btn pri-low"  data-val="low">Low</button>
+            <button type="button" class="opt-btn pri-med"  data-val="medium">Med</button>
+            <button type="button" class="opt-btn pri-high" data-val="high">High</button>
+          </div>
+        </div>
+        <div class="form-group half">
+          <label>Due Date</label>
+          <input type="date" id="taskDue"/>
+        </div>
+      </div>
+      <!-- Subtasks -->
+      <div class="form-group">
+        <label>Subtasks <span class="form-hint">(optional checklist)</span></label>
+        <div id="subtasksContainer" class="subtasks-container"></div>
+        <button type="button" class="add-subtask-btn" id="addSubtaskBtn">＋ Add subtask</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="cancelModalBtn">Cancel</button>
+      <button class="btn-save" id="saveTaskBtn">
+        <span id="saveTaskSpinner" class="btn-spinner hidden">⟳</span>
+        Save Task
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TASK DETAIL DRAWER ===== -->
+<div class="drawer-overlay" id="drawerOverlay">
+  <div class="drawer" id="taskDrawer">
+    <div class="drawer-header">
+      <h2 id="drawerTitle">Task Detail</h2>
+      <button class="modal-close" id="closeDrawerBtn">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody">
+      <!-- Filled dynamically -->
+    </div>
+  </div>
+</div>
+
+<!-- ===== DELETE CONFIRM ===== -->
+<div class="modal-overlay" id="deleteOverlay">
+  <div class="modal confirm-modal">
+    <div class="modal-header"><h2>Delete Task?</h2><button class="modal-close" id="cancelDeleteBtn">✕</button></div>
+    <div class="modal-body"><p>This action cannot be undone.</p></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="cancelDeleteBtn2">Cancel</button>
+      <button class="btn-delete" id="confirmDeleteBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ===== CONNECTION STATUS ===== -->
+<div class="conn-banner" id="connBanner">
+  <span id="connIcon">🟡</span>
+  <span id="connText">Connecting to database…</span>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
